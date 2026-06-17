@@ -1,26 +1,172 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper:       #F2F1EC;
+  --ink:         #1A1815;
+  --muted:       #56524B;
+  --hairline:    rgba(26, 24, 21, 0.13);
+  --accent:      var(--ink);
+  --font-display: var(--font-space-grotesk);
 }
+
+html[data-accent="warm"] { --accent: #9C4A2A; }
+html[data-accent="cool"] { --accent: #3C4A5A; }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper:    var(--paper);
+  --color-ink:      var(--ink);
+  --color-muted:    var(--muted);
+  --color-accent:   var(--accent);
+  --font-display:   var(--font-space-grotesk);
+  --font-label:     var(--font-jetbrains-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* Skip-to-content link (keyboard / AT users only) */
+.skip-link {
+  position: absolute;
+  top: -100%;
+  inset-inline-start: 8px;
+  z-index: 9999;
+  padding: 10px 20px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  border-radius: 0;
+  white-space: nowrap;
+}
+.skip-link:focus {
+  top: 8px;
+}
+
+html {
+  background-color: var(--paper);
+  color: var(--ink);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  background-color: var(--paper);
+  color: var(--ink);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ─── Arabic / RTL ───────────────────────────────────── */
+
+/* Swap font stacks so all inline var() references pick up Cairo automatically */
+[dir="rtl"] {
+  --font-space-grotesk:  var(--font-cairo);
+  --font-jetbrains-mono: var(--font-cairo);
+}
+
+/* Underline sweep from the right in RTL */
+[dir="rtl"] .link-underline::after {
+  transform-origin: right center;
+}
+
+
+/* ─── Hover utilities ─────────────────────────────────── */
+
+/* Image scale: .img-scale-wrap clips; .img-scale-inner scales.
+   .img-scale-group lets a parent card trigger scale on a child image. */
+.img-scale-wrap {
+  overflow: hidden;
+}
+.img-scale-wrap .img-scale-inner,
+.img-scale-group:hover .img-scale-wrap .img-scale-inner {
+  transition: transform 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.img-scale-wrap:hover .img-scale-inner,
+.img-scale-group:hover .img-scale-wrap .img-scale-inner {
+  transform: scale(1.03);
+}
+
+/* Animated underline sweep (left → right).
+   Uses currentColor so it inherits accent/ink at hover time. */
+.link-underline {
+  position: relative;
+  text-decoration: none;
+}
+.link-underline::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.link-underline:hover::after {
+  transform: scaleX(1);
+}
+
+/* Nav toggle buttons ("menu +" / "close ×") */
+.nav-toggle {
+  transition: opacity 0.15s;
+}
+.nav-toggle:hover { opacity: 0.6; }
+
+/* Footer and inline links */
+.footer-link {
+  font-size: 13px;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.footer-link:hover { color: var(--ink); }
+
+/* Testimonial dots: widen on hover, stay stable when active */
+.dot-btn {
+  transition: background 0.2s, width 0.2s;
+}
+.dot-btn:hover                 { background: var(--muted) !important; width: 42px !important; }
+.dot-btn[aria-selected="true"] { background: var(--ink)   !important; width: 28px !important; }
+
+/* Form input focus feedback */
+.form-input:focus         { outline: none; border-bottom-color: var(--ink) !important; }
+.form-input:focus-visible { outline: none; }
+
+/* ─── Motion utilities ────────────────────────────────── */
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+
+.testimonial-quote {
+  animation: fadeIn 0.35s ease forwards;
+}
+
+
+/* Reduced-motion: disable all transitions above */
+@media (prefers-reduced-motion: reduce) {
+  .img-scale-inner,
+  .link-underline::after,
+  .dot-btn,
+  .form-input,
+  .nav-toggle,
+  .footer-link { transition: none !important; }
+
+  .testimonial-quote { animation: none !important; }
 }
